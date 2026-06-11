@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description"
+        content="Secure AI-Based Accessibility Assistant for Visually Impaired Users — context-aware document intelligence, voice-guided form filling, and extractive text summarization." />
+    <title>Accessibility Assistant — AI-Powered Voice Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=20" />
+</head>
+
+<body>
+
+    <a href="#main" class="skip-link">Skip to main content</a>
+
+    <!-- HEADER -->
+    <header role="banner">
+        <div class="header-inner">
+            <div class="logo-group">
+                <div class="logo-icon" aria-hidden="true">
+                    <span class="logo-wave">◉</span>
+                </div>
+                <div>
+                    <h1>Accessibility Assistant</h1>
+                    <p class="subtitle">Secure · AI-Powered · Voice-First · Task-Oriented</p>
+                </div>
+            </div>
+            <div class="header-controls">
+                <button id="btn-demo" class="demo-btn" aria-label="Run guided demo walkthrough">
+                    ▶ Demo
+                </button>
+                <button id="btn-shortcuts" class="shortcuts-btn" aria-label="Show keyboard shortcuts" title="Keyboard shortcuts">?</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- STATE BAR -->
+    <div id="state-bar" class="state-bar state-idle" role="status" aria-live="assertive">
+        <div class="waveform" id="waveform" aria-hidden="true">
+            <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+            <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+            <span class="bar"></span><span class="bar"></span>
+        </div>
+        <span id="state-label" class="state-label">Ready — Press Space or Tap to Start</span>
+    </div>
+
+    <!-- MODE BADGE -->
+    <div id="mode-badge" class="mode-badge badge-idle" role="status" aria-live="polite" aria-label="Current document mode">
+        No Document Loaded
+    </div>
+
+    <!-- MAIN -->
+    <main id="main" role="main">
+
+        <!-- Action Buttons Row -->
+        <section class="actions" aria-label="Main actions">
+            <button id="btn-start" class="action-btn primary" aria-label="Start or stop voice assistant" id="btn-start">
+                <span class="btn-icon" aria-hidden="true">🎤</span>
+                <span class="btn-label">Start Assistant</span>
+            </button>
+            <button id="btn-upload" class="action-btn" aria-label="Upload a document (PDF or image)">
+                <span class="btn-icon" aria-hidden="true">📄</span>
+                <span class="btn-label">Upload Document</span>
+            </button>
+            <button id="btn-form" class="action-btn" aria-label="Open guided form filling assistant">
+                <span class="btn-icon" aria-hidden="true">📝</span>
+                <span class="btn-label">Form Assistant</span>
+            </button>
+            <button id="btn-explain" class="action-btn" aria-label="Summarize the uploaded document">
+                <span class="btn-icon" aria-hidden="true">💡</span>
+                <span class="btn-label">Summarize Doc</span>
+            </button>
+        </section>
+
+        <!-- Status / Transcript Panel -->
+        <section id="status-panel" class="panel glass-panel" aria-live="polite" aria-label="Assistant status">
+            <div class="panel-header">
+                <h2>🔊 Assistant</h2>
+                <div id="listening-indicator" class="listening hidden" aria-hidden="true">
+                    <span class="pulse"></span> Listening…
+                </div>
+            </div>
+            <div id="status-text" class="status-text">Press <strong>Space</strong> or tap the microphone button to begin.</div>
+            <div class="text-input-row">
+                <input type="text" id="text-input" placeholder="Type a command or response here…"
+                    aria-label="Type your response" autocomplete="off" />
+                <button id="text-submit" type="button" aria-label="Submit typed response">Send</button>
+            </div>
+        </section>
+
+        <!-- Hidden file input -->
+        <input type="file" id="file-input" accept=".pdf,.png,.jpg,.jpeg,.bmp,.tiff,.gif"
+            class="sr-only" aria-label="Choose a file to upload" />
+
+        <!-- Document Intelligence Panel -->
+        <section id="doc-panel" class="panel glass-panel hidden" aria-label="Document intelligence dashboard">
+            <div class="panel-header">
+                <h2>📄 Document Intelligence</h2>
+                <button class="close-panel-btn" id="doc-close-btn" aria-label="Close document panel">✕</button>
+            </div>
+
+            <!-- Doc Type Confidence Bar -->
+            <div class="doc-type-row" id="doc-type-row">
+                <span class="doc-type-label">Detected Type:</span>
+                <span id="doc-type-chip" class="doc-type-chip">—</span>
+                <div class="confidence-bars" id="confidence-bars" aria-label="Document type confidence scores"></div>
+            </div>
+
+            <!-- Summary Card -->
+            <div id="doc-summary" class="doc-summary-card"></div>
+
+            <!-- Named Section Cards -->
+            <div id="doc-sections" class="section-cards"></div>
+
+            <!-- Full Text Expandable -->
+            <details id="doc-full">
+                <summary>Full Extracted Text</summary>
+                <div id="doc-text" class="doc-full-text"></div>
+            </details>
+        </section>
+
+        <!-- ===== FORM ASSISTANT PANEL ===== -->
+        <section id="form-panel" class="panel glass-panel hidden" aria-label="Guided form filling assistant">
+            <div class="panel-header">
+                <h2>📝 Hospital Patient Registration</h2>
+                <button class="close-panel-btn" id="form-close-btn" aria-label="Close form panel">✕</button>
+            </div>
+
+            <!-- Section Progress Bar -->
+            <div class="form-progress-container" aria-label="Form sections progress">
+                <div class="form-progress-steps" id="form-progress-steps">
+                    <!-- Steps rendered by JS -->
+                </div>
+                <div class="form-progress-bar-wrap">
+                    <div class="form-progress-bar" id="form-progress-bar" style="width:0%"></div>
+                </div>
+                <div class="form-progress-label" id="form-progress-label">Section 1 of 4</div>
+            </div>
+
+            <!-- Two-column layout: form fields + live preview -->
+            <div class="form-columns">
+                <!-- Left: Guided form -->
+                <div class="form-fields-col">
+                    <div id="form-section-heading" class="form-section-heading"></div>
+                    <form id="guided-form" aria-label="Voice-guided registration form" novalidate></form>
+                    <div id="form-status" class="form-status-bar" aria-live="polite"></div>
+                </div>
+                <!-- Right: Live Preview -->
+                <div class="form-preview-col" aria-label="Live form preview">
+                    <div class="preview-header">
+                        <span class="preview-icon">👁</span> Live Preview
+                        <span id="preview-completion" class="preview-completion">0% complete</span>
+                    </div>
+                    <div class="preview-card" id="form-preview">
+                        <div class="preview-placeholder">Fields will appear here as you fill them.</div>
+                    </div>
+                    <div class="preview-submit-row hidden" id="preview-submit-row">
+                        <button class="submit-btn" id="btn-submit-form" aria-label="Submit the form">
+                            ✅ Submit Registration
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Summarization Research Visualization Panel -->
+        <section id="summary-panel" class="panel glass-panel hidden" aria-label="Summarization research visualization">
+            <div class="panel-header">
+                <h2>🔬 Summarization — Research Visualization</h2>
+                <button class="close-panel-btn" id="summary-close-btn" aria-label="Close summary panel">✕</button>
+            </div>
+            <div class="summary-method-badge">
+                Method: <strong>TF-IDF + Position Bias + Key Phrase Boosting</strong> (Fully Local, No API)
+            </div>
+            <div class="summary-columns">
+                <div class="summary-text-col">
+                    <h3>Our Summary <span class="badge-green">Selected</span></h3>
+                    <div id="summary-our-text" class="summary-output"></div>
+                    <h3 style="margin-top:1.2rem;">Baseline <span class="badge-gray">First N Sentences</span></h3>
+                    <div id="summary-baseline-text" class="summary-output baseline"></div>
+                </div>
+                <div class="summary-chart-col">
+                    <h3>Sentence Score Chart</h3>
+                    <p class="chart-legend">
+                        <span class="legend-selected">■</span> Selected &nbsp;
+                        <span class="legend-unselected">■</span> Not selected
+                    </p>
+                    <div id="sentence-chart" class="sentence-chart" aria-label="Sentence relevance scores bar chart"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Debug Log -->
+        <section class="panel glass-panel" aria-label="Debug log">
+            <details>
+                <summary><strong>🛠 Debug Log</strong></summary>
+                <div id="debug-log" class="debug-log"></div>
+            </details>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer role="contentinfo">
+        <p>Privacy-First · All Processing is Done Locally · No Data Sent to External Servers</p>
+        <p class="footer-project">Minor Project: Secure AI-Based Task-Oriented Accessibility Assistant for Visually Impaired Users</p>
+    </footer>
+
+    <!-- Keyboard Shortcuts Modal -->
+    <div id="shortcuts-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2>⌨️ Keyboard Shortcuts</h2>
+                <button id="modal-close" aria-label="Close shortcuts modal">✕</button>
+            </div>
+            <table class="shortcuts-table">
+                <tr><td><kbd>Space</kbd></td><td>Start / Stop Assistant</td></tr>
+                <tr><td><kbd>U</kbd></td><td>Upload Document</td></tr>
+                <tr><td><kbd>F</kbd></td><td>Open Form Assistant</td></tr>
+                <tr><td><kbd>S</kbd></td><td>Summarize Document</td></tr>
+                <tr><td><kbd>Esc</kbd></td><td>Close modal / panel</td></tr>
+                <tr><td><kbd>?</kbd></td><td>Show this help</td></tr>
+            </table>
+            <div class="modal-voice-cmds">
+                <h3>Voice Commands</h3>
+                <div class="voice-cmd-grid">
+                    <span class="vcmd">"upload"</span><span>Upload a document</span>
+                    <span class="vcmd">"form"</span><span>Open form assistant</span>
+                    <span class="vcmd">"explain"</span><span>Summarize document</span>
+                    <span class="vcmd">"read full"</span><span>Read entire document</span>
+                    <span class="vcmd">"section 2"</span><span>Read section 2</span>
+                    <span class="vcmd">"study mode"</span><span>Section-by-section study</span>
+                    <span class="vcmd">"next section"</span><span>Advance in study mode</span>
+                    <span class="vcmd">"correct name"</span><span>Fix a form field</span>
+                    <span class="vcmd">"skip"</span><span>Skip optional field</span>
+                    <span class="vcmd">"repeat"</span><span>Repeat last speech</span>
+                    <span class="vcmd">"stop"</span><span>Stop assistant</span>
+                    <span class="vcmd">"help"</span><span>Context-sensitive help</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js?v=20"></script>
+</body>
+
+</html>
